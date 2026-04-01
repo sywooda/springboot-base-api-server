@@ -1,0 +1,78 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    # Primary DB
+    primary:
+      # AWS Wrapper가 이 URL(Cluster Endpoint)로 접속 후, 내부적으로 Reader를 찾아 분산 처리
+      jdbc-url: jdbc:aws-wrapper:mysql://localhost:8820?zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&characterEncoding=UTF8&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true
+      username: eispadmin
+      password: EISP-stg-DBA#2025
+      driver-class-name: software.amazon.jdbc.Driver
+      hikari:
+        pool-name: BaseDbPool
+        maximum-pool-size: 15
+        minimum-idle: 5
+        connection-timeout: 3000 # DB 커넥션을 얻기 위해 대기하는 최대 시간 (3초 초과 시 Timeout 예외 발생)
+        max-lifetime: 1800000 # 30분 (권장)
+      jpa:
+        hibernate:
+          ddl-auto: validate # 테이블 자동 생성을 막고 검증만 수행하도록 설정 (운영 전환시 변경)
+        show-sql: true
+        properties:
+          hibernate:
+            format_sql: true
+    # Secondary DB
+    secondary:
+      jdbc-url: jdbc:aws-wrapper:mysql://localhost:8820?zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&characterEncoding=UTF8&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true
+      username: eispadmin
+      password: EISP-stg-DBA#2025
+      driver-class-name: software.amazon.jdbc.Driver
+      hikari:
+        pool-name: IapAdminPool
+        maximum-pool-size: 15
+        minimum-idle: 5
+        connection-timeout: 3000 # DB 커넥션을 얻기 위해 대기하는 최대 시간 (3초 초과 시 Timeout 예외 발생)
+        max-lifetime: 1800000 # 30분 (권장)
+      jpa:
+        hibernate:
+          ddl-auto: validate # 테이블 자동 생성을 막고 검증만 수행하도록 설정 (운영 전환시 변경)
+        show-sql: true
+        properties:
+          hibernate:
+            format_sql: true
+
+
+
+web-security:
+  cors:
+    allowed-origin:
+      - https://dax9v7rrl8glp.cloudfront.net
+      - https://dwdg2zw1rkofu.cloudfront.net
+      - https://dcokii6mdphxv.cloudfront.net
+      - http://localhost:8081
+  authorize-http-request:
+    matchers:
+      permit-all:
+        - /api-docs/**
+        - /swagger-ui/**
+        - /actuator/**
+        - /auth/saml/acs
+        - /auth/token/refresh
+        - /**
+      authenticated:
+        - /v1/dashboard/**
+
+
+
+# HS512 알고리즘을 사용 🡆 Secret 값이 최소 64바이트 이상 필요
+jwt-config:
+  issuer: JWT issuer
+  access:
+    secret: testIAP24poSrm17qSdfVbnrTGbuHzpO0iImbTejMnVUyzblYcfPQye08f7airjqjpols9mkejEajfYOp12qpeA
+    expiration: 60 # Minutes
+  refresh:
+    secret: testIAP24poSrm17qSdfVbnrTGbuHzpO0iImbTejMnVUyzblYcfPQye08f7airjqjpols9mkejEajfYOp12qpeR
+    expiration: 60 # Minutes
