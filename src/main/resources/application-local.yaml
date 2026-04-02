@@ -1,16 +1,19 @@
 spring:
   config:
     activate:
-      on-profile: dev
+      on-profile: local
 
+
+
+custom:
   datasource:
     # Primary DB
     primary:
-      # AWS Wrapper가 이 URL(Cluster Endpoint)로 접속 후, 내부적으로 Reader를 찾아 분산 처리
-      jdbc-url: jdbc:aws-wrapper:mysql://localhost:8820?zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&characterEncoding=UTF8&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true
-      username: eispadmin
-      password: EISP-stg-DBA#2025
-      driver-class-name: software.amazon.jdbc.Driver
+      connection-test-ignore: false
+      jdbc-url: jdbc:mysql://localhost:3306/web_iap?serverTimezone=UTC&characterEncoding=UTF8&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true
+      username: root
+      password: 1234
+      driver-class-name: com.mysql.cj.jdbc.Driver
       hikari:
         pool-name: BaseDbPool
         maximum-pool-size: 15
@@ -26,7 +29,9 @@ spring:
             format_sql: true
     # Secondary DB
     secondary:
-      jdbc-url: jdbc:aws-wrapper:mysql://localhost:8820?zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&characterEncoding=UTF8&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true
+      connection-test-ignore: false
+      # AWS Wrapper가 이 URL(Cluster Endpoint)로 접속 후, 내부적으로 Reader를 찾아 분산 처리
+      jdbc-url: jdbc:aws-wrapper:mysql://localhost:8820?zeroDateTimeBehavior=CONVERT_TO_NULL&serverTimezone=UTC&characterEncoding=UTF8&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true
       username: eispadmin
       password: EISP-stg-DBA#2025
       driver-class-name: software.amazon.jdbc.Driver
@@ -61,7 +66,7 @@ web-security:
         - /actuator/**
         - /auth/saml/acs
         - /auth/token/refresh
-        - /**
+        - /test/**
       authenticated:
         - /v1/dashboard/**
 

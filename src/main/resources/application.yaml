@@ -4,8 +4,6 @@ spring:
     version: 0.1
   profiles:
     default: local
-  main:
-    allow-bean-definition-overriding: true
   jackson:
     time-zone: UTC   # JSON 변환 시 기준 시간을 UTC로 설정
 
@@ -14,12 +12,20 @@ spring:
     virtual:
       enabled: true
 
+  sql:
+    init:
+      mode: never # SQL 파일 자동 실행 금지 (*.sql)
   jpa:
     open-in-view: false # DB 커넥션 낭비 방지
 
 server:
   port: 9080
   shutdown: graceful
+
+management:
+  health:
+    db:
+      enabled: false # 기본 DB 헬스체크 비활성화 🡆 CustomDbHealthIndicator 참조
 
 resilience4j:
   circuitbreaker:
@@ -46,8 +52,11 @@ resilience4j:
           - java.util.concurrent.TimeoutException
           - java.io.IOException
           - java.net.ConnectException
+          - io.lettuce.core.RedisException
     instances:
       dbBackend:
+        baseConfig: default
+      redisBackend:
         baseConfig: default
 
   bulkhead:
